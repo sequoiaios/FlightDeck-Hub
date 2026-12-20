@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Dossier technique FlightDeck Hub : architecture, validation, technologies et feuille de route.">
+<meta name="theme-color" content="#07121b"><title>Dossier technique — FlightDeck Hub</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css?v=5">
+</head><body>
+<header><div class="wrap nav"><a class="brand" href="index.html"><span class="brand-mark">FD</span><span class="brand-name">FLIGHTDECK HUB<span class="brand-sub">DOSSIER TECHNIQUE</span></span></a><nav aria-label="Navigation du dossier"><a href="index.html">Portfolio</a><a href="#architecture">Architecture</a><a class="nav-cta" href="#validation">Validation</a></nav></div></header>
+<main class="wrap doc">
+<div class="section-kicker">Dossier technique · révision du 20 décembre 2026</div>
+<h1 class="doc-title">Architecture, résultats et prochaines étapes.</h1>
+<p class="doc-lead">Ce dossier décrit les composants réellement présents et distingue les interfaces documentées par le SDK des fonctions qui restent à tester sur simulateur et Xbox.</p>
+<nav class="doc-index" aria-label="Sommaire"><a href="#architecture">Architecture</a><a href="#validation">Validation</a><a href="#technologies">Technologies</a><a href="#roadmap">Feuille de route</a><a href="#references">Références</a></nav>
+<section id="architecture" class="doc-section"><div class="section-kicker">01 · Chaîne de données proposée</div><h2>De la SimVar au relais.</h2>
+<p>Le premier jalon est limité à INDICATED ALTITUDE, en pieds. Le schéma décrit l'architecture cible ; il ne signifie pas que le parcours Xbox est opérationnel.</p>
+<ol><li><strong>Simulateur et avion actif.</strong> Le module cible l'objet utilisateur SimConnect, quel que soit l'avion chargé. La disponibilité et la pertinence de la variable restent à vérifier en vol et sur plusieurs appareils.</li>
+<li><strong>Module WASM autonome.</strong> Il ouvre SimConnect, définit INDICATED ALTITUDE en feet avec le type FLOAT64 et demande une valeur à la cadence d'une seconde.</li>
+<li><strong>Transport HTTPS.</strong> Le rappel SimConnect fournit la valeur au module, qui forme un JSON séquencé et envoie le dernier échantillon en attente avec fsNetworkHttpRequestPut.</li>
+<li><strong>Relais Windows.</strong> PUT /api/v1/telemetry/altitude exige X-FlightDeck-Token, vérifie le schéma et journalise les requêtes acceptées en JSON Lines. L'horodatage correspond à la réception Windows.</li>
+<li><strong>Interface externe future.</strong> Une application navigateur pourra afficher des champs réellement reçus. Aucun PFD/ND n'est encore construit et aucune valeur de substitution ne doit être affichée.</li></ol>
+<figure class="diagram-frame"><img src="assets/architecture.svg" alt="Schéma de l'architecture cible FlightDeck Hub."><figcaption class="caption">Flèches en pointillé : parcours prévu. Transmission Xbox non observée.</figcaption></figure>
+<div class="callout">La Network API WASM documente HTTPS et limite à trois les requêtes actives partagées entre modules. Le prototype n'en maintient qu'une en vol. La confiance TLS du certificat local par Xbox reste à tester.</div></section>
+<section id="validation" class="doc-section"><div class="section-kicker">02 · Résultats réellement observés</div><h2>Validation sur le PC de développement.</h2>
+<div class="table-wrap"><table><thead><tr><th>Essai</th><th>Résultat</th><th>Portée</th></tr></thead><tbody>
+<tr><td>Build module WASM</td><td>Réussi</td><td>Compile Debug MSFS ; ne prouve pas l'exécution dans MSFS.</td></tr>
+<tr><td>Build relais .NET 10</td><td>0 avertissement, 0 erreur</td><td>Compilation Windows.</td></tr>
+<tr><td>GET /health local</td><td>HTTP 200</td><td>Requête HTTPS depuis le PC avec curl sans validation TLS.</td></tr>
+<tr><td>GET /health sur IP LAN</td><td>HTTP 200</td><td>Depuis le même PC ; aucun essai depuis Xbox.</td></tr>
+<tr><td>PUT sans jeton</td><td>HTTP 401</td><td>Rejet d'une requête vide ; aucun échantillon d'altitude envoyé.</td></tr>
+<tr><td>Lecture SimConnect en vol</td><td>Non réalisée</td><td>MSFS 2024 n'est pas installé sur le PC.</td></tr>
+<tr><td>Transmission Xbox → PC</td><td>Non testée</td><td>Pas de package chargé et pas de résultat console.</td></tr></tbody></table></div>
+<p class="doc-note">Aucune donnée d'altitude réelle n'a encore été reçue. Le certificat ASP.NET Core de développement a produit un avertissement de confiance et n'a pas été validé par Xbox.</p></section>
+<section id="technologies" class="doc-section"><div class="section-kicker">03 · Technologies</div><h2>Outils utilisés.</h2>
+<ul><li>Visual Studio Community 2022 et MSBuild 17.14.60.</li><li>MSFS 2024 SDK Core 1.8.2, toolset MSFS2024 et headers SimConnect.</li><li>C++ / WASM, SimConnect et Network API WASM HTTPS.</li><li>.NET SDK 10.0.405, ASP.NET Core / Kestrel et journal JSON Lines.</li><li>HTML, CSS et SVG pour le portfolio statique ; aucun script ou CDN externe.</li></ul>
+<p>Le module est conçu comme WASM autonome afin de ne pas s'attacher à un avion particulier. Cette conception n'établit pas à elle seule une compatibilité universelle : elle devra être éprouvée sur plusieurs familles d'appareils.</p></section>
+<section id="roadmap" class="doc-section"><div class="section-kicker">04 · Feuille de route</div><h2>Jalons vers le Marketplace.</h2>
+<ol><li><strong>Package.</strong> Créer et vérifier un package autonome MSFS 2024 avec le Package Tool officiel.</li><li><strong>Test Xbox.</strong> Vérifier l'accès au parcours créateur, charger le package et observer l'exécution, la lecture SimConnect, le certificat, le réseau direct et le journal Windows.</li><li><strong>Extension des données.</strong> Après validation de l'altitude, ajouter chaque SimVar et vérifier plusieurs familles d'avions.</li><li><strong>Interface PFD / ND.</strong> Concevoir une page responsive iPad/Windows qui masque les données indisponibles.</li><li><strong>Soumission Marketplace.</strong> Vérifier les exigences courantes, préparer les métadonnées et attendre la décision officielle du programme partenaire.</li></ol>
+<p>Cette feuille de route décrit les étapes restantes. Elle ne constitue pas une évaluation ou un indicateur Microsoft.</p></section>
+<section id="references" class="doc-section"><div class="section-kicker">05 · Documentation</div><h2>Sources officielles.</h2>
+<ul><li><a href="https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simvars/aircraft-simvars/aircraft-system-variables/">SimVars avion — Aircraft System Variables</a></li><li><a href="https://docs.flightsimulator.com/msfs2024/retail/programming-apis/simconnect/simconnect-sdk/">SDK SimConnect</a></li><li><a href="https://docs.flightsimulator.com/msfs2024/retail/programming-apis/wasm/network-api/network-api/">Network API WASM</a></li><li><a href="https://docs.flightsimulator.com/msfs2024/retail/samples-tutorials/samples/misc/standalonemodule/">Exemple StandaloneModule</a></li><li><a href="https://docs.flightsimulator.com/msfs2024/retail/sdk-tools/content-creator-testing-tool">Content Creator Testing Tool</a></li><li><a href="https://www.flightsimulator.com/partner-program/">Marketplace Partner Program</a></li><li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub Pages — sources de publication</a></li></ul>
+<p class="doc-note">FlightDeck Hub est un projet indépendant. Il n'est pas approuvé ou affilié à Microsoft.</p></section>
+<div class="actions"><a class="button secondary" href="index.html">← Retour au portfolio</a><a class="button primary" href="index.html#avancement">État vérifié</a></div>
+</main><footer><div class="wrap">FLIGHTDECK HUB · Dossier technique · Aucun résultat Xbox revendiqué.</div></footer>
+</body></html>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 650" role="img" aria-labelledby="titre description">
+<title id="titre">Architecture cible de FlightDeck Hub</title>
+<desc id="description">Xbox MSFS vers module WASM, HTTPS vers relais Windows puis future interface. Le flux Xbox n'est pas testé.</desc>
+<defs>
+<linearGradient id="fond" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#081521"/><stop offset="1" stop-color="#101f2d"/></linearGradient>
+<linearGradient id="carte"><stop stop-color="#12283a"/><stop offset="1" stop-color="#0d1d2b"/></linearGradient>
+<marker id="fleche" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#63d6df"/></marker>
+<style>
+.t{font:700 29px 'Segoe UI',Arial,sans-serif;fill:#edf5f8}.k{font:600 13px 'Segoe UI',Arial,sans-serif;letter-spacing:2px;fill:#80a8bb}
+.n{font:700 20px 'Segoe UI',Arial,sans-serif;fill:#f1f6f7}.x{font:400 15px 'Segoe UI',Arial,sans-serif;fill:#b6c8d1}
+.p{font:600 12px 'Segoe UI',Arial,sans-serif;letter-spacing:1px;fill:#8faab6}.e{font:700 12px 'Segoe UI',Arial,sans-serif;fill:#f2c56b}
+.c{fill:url(#carte);stroke:#28485a;stroke-width:1.5}.a{stroke:#63d6df;stroke-width:2.5;stroke-dasharray:8 8;fill:none;marker-end:url(#fleche)}
+</style></defs>
+<rect width="1600" height="650" rx="28" fill="url(#fond)"/>
+<text x="64" y="58" class="k">FLIGHTDECK HUB · PROTOTYPE D'ALTITUDE</text>
+<text x="64" y="98" class="t">Flux de données visé — transmission Xbox à valider</text>
+<g>
+<rect x="56" y="156" width="300" height="330" rx="18" class="c"/><rect x="56" y="156" width="5" height="330" rx="2" fill="#63d6df"/>
+<text x="84" y="200" class="p">SOURCE</text><text x="84" y="238" class="n">Xbox Series S</text><text x="84" y="270" class="x">Microsoft Flight Simulator 2024</text><path d="M84 300H328" stroke="#274457"/>
+<circle cx="92" cy="334" r="4" fill="#63d6df"/><text x="108" y="339" class="x">Avion piloté</text><circle cx="92" cy="371" r="4" fill="#63d6df"/><text x="108" y="376" class="x">SimVar réelle</text><text x="84" y="412" class="p">INDICATED ALTITUDE · FEET</text>
+<rect x="84" y="436" width="230" height="28" rx="14" fill="#392f1c" stroke="#72572d"/><text x="98" y="455" class="e">EXÉCUTION NON TESTÉE</text>
+</g>
+<path d="M366 320H404" class="a"/><text x="369" y="296" class="p">SIMCONNECT</text>
+<g>
+<rect x="418" y="156" width="300" height="330" rx="18" class="c"/><rect x="418" y="156" width="5" height="330" rx="2" fill="#63d6df"/>
+<text x="446" y="200" class="p">ACQUISITION</text><text x="446" y="238" class="n">Module WASM</text><text x="446" y="270" class="x">Autonome · C++ · MSFS 2024</text><path d="M446 300H690" stroke="#274457"/>
+<circle cx="454" cy="334" r="4" fill="#63d6df"/><text x="470" y="339" class="x">Lecture périodique</text><circle cx="454" cy="371" r="4" fill="#63d6df"/><text x="470" y="376" class="x">Requête HTTPS PUT</text><circle cx="454" cy="408" r="4" fill="#63d6df"/><text x="470" y="413" class="x">File d'un échantillon</text>
+<rect x="446" y="436" width="166" height="28" rx="14" fill="#173629" stroke="#38644d"/><text x="460" y="455" class="p" fill="#9ce0b6">COMPILÉ SUR PC</text>
+</g>
+<path d="M728 320H766" class="a"/><text x="729" y="296" class="p">HTTPS · À VALIDER</text>
+<g>
+<rect x="780" y="156" width="300" height="330" rx="18" class="c"/><rect x="780" y="156" width="5" height="330" rx="2" fill="#63d6df"/>
+<text x="808" y="200" class="p">RELAIS</text><text x="808" y="238" class="n">Windows · .NET 10</text><text x="808" y="270" class="x">ASP.NET Core · Kestrel</text><path d="M808 300H1052" stroke="#274457"/>
+<circle cx="816" cy="334" r="4" fill="#63d6df"/><text x="832" y="339" class="x">Validation du jeton</text><circle cx="816" cy="371" r="4" fill="#63d6df"/><text x="832" y="376" class="x">Validation du schéma</text><circle cx="816" cy="408" r="4" fill="#63d6df"/><text x="832" y="413" class="x">Journal JSON Lines</text>
+<rect x="808" y="436" width="206" height="28" rx="14" fill="#173629" stroke="#38644d"/><text x="822" y="455" class="p" fill="#9ce0b6">HTTPS LOCAL VÉRIFIÉ</text>
+</g>
+<path d="M1090 320H1128" class="a"/><text x="1092" y="296" class="p">JSON · PRÉVU</text>
+<g>
+<rect x="1142" y="156" width="402" height="330" rx="18" class="c"/><rect x="1142" y="156" width="5" height="330" rx="2" fill="#8a9eaa"/>
+<text x="1170" y="200" class="p">AFFICHAGE EXTERNE</text><text x="1170" y="238" class="n">Windows et iPad</text><text x="1170" y="270" class="x">Interface navigateur à concevoir</text><path d="M1170 300H1516" stroke="#274457"/>
+<circle cx="1178" cy="334" r="4" fill="#8a9eaa"/><text x="1194" y="339" class="x">PFD · altitude et paramètres</text><circle cx="1178" cy="371" r="4" fill="#8a9eaa"/><text x="1194" y="376" class="x">ND · position et navigation</text><circle cx="1178" cy="408" r="4" fill="#8a9eaa"/><text x="1194" y="413" class="x">Données disponibles seulement</text>
+<rect x="1170" y="436" width="170" height="28" rx="14" fill="#28313b" stroke="#53616b"/><text x="1184" y="455" class="p">À CONSTRUIRE</text>
+</g>
+<rect x="56" y="524" width="1488" height="72" rx="14" fill="#0b1925" stroke="#203b4b"/>
+<text x="82" y="554" class="p">LECTURE DU SCHÉMA</text><text x="82" y="578" class="x">Les flèches représentent le parcours prévu. Le flux Xbox → relais et la lecture en jeu ne sont pas encore observés.</text>
+<text x="1230" y="568" class="p">PC : BUILD + RELAIS LOCAL</text>
+</svg>

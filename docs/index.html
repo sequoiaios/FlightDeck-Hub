@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Portfolio technique de FlightDeck Hub, prototype de télémétrie externe pour Microsoft Flight Simulator 2024.">
+<meta name="theme-color" content="#07121b"><title>FlightDeck Hub — Portfolio technique</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css?v=5">
+</head><body>
+<header><div class="wrap nav">
+<a class="brand" href="#accueil" aria-label="FlightDeck Hub, accueil"><span class="brand-mark">FD</span><span class="brand-name">FLIGHTDECK HUB<span class="brand-sub">DOSSIER TECHNIQUE · MSFS 2024</span></span></a>
+<nav aria-label="Navigation principale"><a href="#architecture">Architecture</a><a href="#avancement">Avancement</a><a href="#captures">Captures</a><a class="nav-cta" href="#dossier">Dossier technique ↗</a></nav></div></header>
+<main><div class="wrap">
+<section class="hero" id="accueil"><div>
+<div class="eyebrow">Xbox Series S · Windows · iPad</div><h1>Données de vol.<br><span>Sur un écran à part.</span></h1>
+<p class="lead">FlightDeck Hub est un prototype d'instrumentation externe pour Microsoft Flight Simulator 2024. Son premier jalon vise une donnée réelle — l'altitude indiquée — avant tout affichage PFD ou ND.</p>
+<div class="hero-note"><span class="dot" aria-hidden="true"></span>Prototype en cours · transmission Xbox non testée</div>
+<div class="actions"><a class="button primary" href="#architecture">Explorer l'architecture →</a><a class="button secondary" href="#avancement">Consulter les preuves</a></div>
+</div><aside class="hero-panel" aria-label="État des composants">
+<div class="panel-top"><span>FLIGHTDECK / PROTOTYPE 01</span><span class="panel-tag">ÉTAT AU 20.12.2026</span></div><div class="panel-title">Acquisition d'altitude · jalon technique</div>
+<div class="status-list">
+<div class="status-line"><span class="step">01</span><div><strong>Module WASM</strong><small>SimConnect · C++ · MSFS 2024</small></div><span class="state ok">COMPILÉ</span></div>
+<div class="status-line"><span class="step">02</span><div><strong>Relais Windows</strong><small>.NET 10 · journal JSON Lines</small></div><span class="state ok">VÉRIFIÉ PC</span></div>
+<div class="status-line"><span class="step">03</span><div><strong>Xbox → relais</strong><small>Package et certificat à tester</small></div><span class="state pending">EN ATTENTE</span></div>
+</div></aside></section>
+<section id="projet"><div class="section-heading"><div><div class="section-kicker">01 · Intention</div><h2>Un parcours de données clair.</h2></div><p class="section-intro">Le prototype isole l'acquisition, le transport et l'affichage. Chaque étape doit être vérifiée avant d'ajouter un instrument ou d'élargir la compatibilité.</p></div>
+<div class="grid-3">
+<article class="card"><span class="card-index">CIBLE · CONSOLE</span><h3>Xbox Series S</h3><p>MSFS 2024 fournit la donnée à un module autonome. L'exécution et le réseau Xbox restent à valider sur la console.</p><div class="chips"><span class="chip">WASM</span><span class="chip">SimConnect</span></div></article>
+<article class="card"><span class="card-index">RELAIS · PC</span><h3>Windows</h3><p>Un service .NET reçoit les échantillons, contrôle le schéma et journalise les données acceptées.</p><div class="chips"><span class="chip">ASP.NET Core</span><span class="chip">HTTPS</span></div></article>
+<article class="card"><span class="card-index">AFFICHAGE · À VENIR</span><h3>iPad et Windows</h3><p>Une interface PFD / ND est envisagée après validation de la source et du lien Xbox vers PC.</p><div class="chips"><span class="chip">Responsive</span><span class="chip">Données disponibles seulement</span></div></article>
+</div></section>
+<section id="architecture"><div class="section-heading"><div><div class="section-kicker">02 · Architecture</div><h2>De la SimVar au relais.</h2></div><p class="section-intro">Le schéma montre le parcours prévu et marque les composants déjà compilés. Les flèches entre Xbox et le PC ne représentent pas un test réussi.</p></div>
+<figure class="diagram-frame"><img src="assets/architecture.svg" alt="Schéma de l'architecture cible : Xbox et MSFS 2024, module WASM, relais Windows HTTPS, puis interface iPad et Windows à construire."><figcaption class="caption">Schéma technique original. Il décrit l'architecture cible, pas une capture de MSFS ni une preuve de fonctionnement sur Xbox.</figcaption></figure>
+<div class="callout"><strong>Point de contrôle :</strong> le certificat de développement utilisé par le relais n'a pas été validé comme approuvé par Xbox. Le test local a ignoré la validation du certificat côté curl.</div></section>
+<section id="avancement"><div class="section-heading"><div><div class="section-kicker">03 · Avancement réel</div><h2>Ce qui a été vérifié.</h2></div><p class="section-intro">Les résultats viennent de compilations et de requêtes réalisées sur le PC. Aucun test en vol ou Xbox n'est revendiqué.</p></div>
+<div class="table-wrap"><table><thead><tr><th>Composant</th><th>Statut</th><th>Résultat</th><th>Limite</th></tr></thead><tbody>
+<tr><td>Toolchain WASM</td><td><span class="badge ok">COMPILÉ</span></td><td>Artefact FlightDeckHubAltitude.wasm généré</td><td>Compilation Windows uniquement</td></tr>
+<tr><td>Relais .NET 10</td><td><span class="badge ok">COMPILÉ</span></td><td>0 avertissement, 0 erreur</td><td>Pas de charge utile réelle reçue</td></tr>
+<tr><td>HTTPS local</td><td><span class="badge ok">HTTP 200</span></td><td>/health sur boucle locale et adresse LAN</td><td>Test curl sans validation TLS</td></tr>
+<tr><td>Endpoint altitude</td><td><span class="badge ok">HTTP 401</span></td><td>PUT sans jeton refusé</td><td>Aucune altitude envoyée</td></tr>
+<tr><td>SimConnect en vol</td><td><span class="badge pending">À TESTER</span></td><td>MSFS 2024 absent du PC</td><td>Pas de lecture réelle observée</td></tr>
+<tr><td>Xbox Series S</td><td><span class="badge pending">À TESTER</span></td><td>Pas de package chargé sur console</td><td>Transmission Xbox → PC inconnue</td></tr>
+<tr><td>Interface PFD / ND</td><td><span class="badge pending">À CONCEVOIR</span></td><td>Architecture prévue</td><td>Aucune interface instrumentale réalisée</td></tr>
+</tbody></table></div>
+<div class="evidence">
+<article class="evidence-card"><div class="label">Build WASM</div><strong>Réussi</strong><span>MSBuild · plateforme MSFS</span></article>
+<article class="evidence-card"><div class="label">Build relais</div><strong>0 / 0</strong><span>Avertissements / erreurs</span></article>
+<article class="evidence-card"><div class="label">HTTPS local</div><strong>200</strong><span>Route de santé depuis le PC</span></article>
+<article class="evidence-card"><div class="label">Xbox</div><strong>Non testé</strong><span>Aucune télémétrie console</span></article>
+</div></section>
+<section id="technologies"><div class="section-heading"><div><div class="section-kicker">04 · Technologies</div><h2>Choix du prototype.</h2></div><p class="section-intro">Des outils disponibles dans l'environnement local, sans dépendance de service payant pour les essais réalisés.</p></div>
+<div class="grid-3">
+<article class="card"><span class="card-index">ACQUISITION</span><h3>C++ · WASM · SimConnect</h3><p>Toolset MSFS 2024. Lecture périodique de la variable d'altitude et callback SimConnect.</p></article>
+<article class="card"><span class="card-index">TRANSPORT</span><h3>Network API · HTTPS PUT</h3><p>Requête asynchrone vers l'adresse du relais. La confiance TLS et le chemin console restent à valider.</p></article>
+<article class="card"><span class="card-index">RELAIS & PORTFOLIO</span><h3>.NET 10 · HTML / CSS</h3><p>Journal JSON Lines local et site statique compatible avec GitHub Pages.</p></article>
+</div></section>
+<section id="feuille-de-route"><div class="section-heading"><div><div class="section-kicker">05 · Étapes suivantes</div><h2>Valider avant d'étendre.</h2></div><p class="section-intro">L'interface instrumentale vient après l'observation d'une valeur réellement transmise depuis la console.</p></div>
+<div class="roadmap">
+<article class="phase"><span class="num">ÉTAPE 01</span><h3>Emballer le module</h3><p>Créer un package autonome MSFS 2024 avec le Package Tool officiel.</p></article>
+<article class="phase"><span class="num">ÉTAPE 02</span><h3>Tester sur Xbox</h3><p>Valider le module, le réseau direct et le certificat avec l'accès créateur requis.</p></article>
+<article class="phase"><span class="num">ÉTAPE 03</span><h3>Élargir les données</h3><p>Ajouter des SimVars une par une et vérifier plusieurs familles d'avions.</p></article>
+<article class="phase"><span class="num">ÉTAPE 04</span><h3>Construire l'interface</h3><p>Créer PFD et ND à partir des données mesurées et réellement disponibles.</p></article>
+</div></section>
+<section id="captures"><div class="section-heading"><div><div class="section-kicker">06 · Captures authentiques</div><h2>Le portfolio, sur deux formats.</h2></div><p class="section-intro">Ces images sont des captures du site local affiché dans un navigateur. Elles ne montrent pas MSFS ni des instruments en fonctionnement.</p></div>
+<div class="capture-grid"><figure class="capture"><img src="../screenshots/portfolio-desktop.png" alt="Capture authentique du portfolio FlightDeck Hub dans un navigateur sur écran large."><figcaption>Rendu bureau · page portfolio locale</figcaption></figure><figure class="capture"><img src="../screenshots/portfolio-mobile.png" alt="Capture authentique du portfolio FlightDeck Hub dans un navigateur en format étroit."><figcaption>Rendu étroit · vérification responsive</figcaption></figure><figure class="capture"><img src="../screenshots/dossier-technique.png" alt="Capture authentique du dossier technique FlightDeck Hub rendu dans Edge."><figcaption>Dossier technique · page de revue locale</figcaption></figure></div>
+<div class="callout">Aucune capture de cockpit ou de vol n'est incluse : MSFS 2024 n'est pas installé sur le PC et aucun essai Xbox n'a encore eu lieu.</div></section>
+<section id="dossier"><div class="section-heading"><div><div class="section-kicker">07 · Dossier technique</div><h2>Revue du projet.</h2></div><p class="section-intro">Les sources, protocoles de test et limites du prototype sont décrits dans les documents du dépôt.</p></div>
+<div class="grid-3"><a class="card" href="dossier.html#architecture"><span class="card-index">DOCUMENT 01</span><h3>Architecture</h3><p>Flux, contraintes et contrat de télémétrie →</p></a><a class="card" href="dossier.html#validation"><span class="card-index">DOCUMENT 02</span><h3>Validation</h3><p>Compilations, requêtes vérifiées et essais non faits →</p></a><a class="card" href="dossier.html#roadmap"><span class="card-index">DOCUMENT 03</span><h3>Feuille de route</h3><p>Package, test Xbox et interface future →</p></a></div></section>
+</div></main>
+<footer><div class="wrap footer-row"><span>FLIGHTDECK HUB · Prototype indépendant · état documenté au 20 décembre 2026</span><div class="footer-links"><a href="dossier.html#technologies">Technologies</a><a href="dossier.html#references">Références officielles</a><a href="index.html#avancement">État du projet</a></div></div><div class="wrap" style="padding-top:12px">Microsoft Flight Simulator, MSFS et Xbox sont des marques de leurs détenteurs. Ce projet n'est pas approuvé ou affilié à Microsoft.</div></footer>
+</body></html>
+

@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/logs/
+**/relay-token.txt
+.vs/
+build/
+xbox/AltitudeModule/config/FlightDeckHubLocalConfig.h
+
+*.user
+*.suo
+.DS_Store
+Thumbs.db
